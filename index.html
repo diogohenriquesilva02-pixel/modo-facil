@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Âmbar Energia - Gestão de Qualidade</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- BARRA SUPERIOR (HEADER) -->
+        <header class="top-bar">
+            <div class="logo-area">
+                <span class="logo-text">Âmbar</span>
+                <span class="logo-subtext">ENERGIA</span>
+            </div>
+
+            <div class="user-selectors">
+                <div class="selector-group">
+                    <label>CLIENTE</label>
+                    <div class="input-container">
+                        <input type="text" value="RAIMUNDO NETO CORREA" readonly>
+                        <span class="btn-clear">✕</span>
+                        <span class="btn-next">❯</span>
+                    </div>
+                </div>
+
+                <div class="selector-group">
+                    <label>UNIDADE CONSUMIDORA</label>
+                    <div class="input-container">
+                        <input type="text" value="3592549 - RUA DO CAJU, 594" readonly>
+                        <span class="btn-clear">✕</span>
+                        <span class="btn-next">❯</span>
+                    </div>
+                </div>
+
+                <div class="user-profile">
+                    <div class="avatar-circle">
+                        👤
+                        <span class="notification-badge">5</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- LAYOUT PRINCIPAL (SIDEBAR NA ESQUERDA) -->
+        <div class="main-layout">
+            <aside class="sidebar">
+                <nav class="menu-lateral">
+                    <a href="#" class="active">🏠 Menu Inicial</a>
+                    <a href="#">📊 Histórico de consumo</a>
+                    <a href="#">📞 Denúncia</a>
+                    <a href="javascript:void(0)" onclick="carregarModoFacil()" id="btn-modo-facil">
+                        <span> 🙂 MODO FÁCIL</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="content-area">
+                <div id="conteudo-dinamico">
+                    <h2>Bem-vindo ao Modo Fácil da Âmbar Energia</h2>
+                    <p>Selecione uma opção no menu ao lado para começar.</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,730 @@
+const estiloAmbar = document.createElement('style');
+
+estiloAmbar.innerHTML = `
+    :root {
+        --azul-ambar: #005088;
+        --laranja-ambar: #F47920;
+        --cinza-fundo: #F8FAFC;
+        --cinza-borda: #E2E8F0;
+        --texto-principal: #1A202C;
+        --texto-secundario: #64748B;
+        --sucesso: #2E7D32;
+    }
+
+    .fonte-ambar {
+        font-family: 'Century Gothic', AppleGothic, sans-serif;
+    }
+
+    .botao-metodo {
+        display: flex; 
+        align-items: center; 
+        justify-content: space-between; 
+        padding: 22px; 
+        border: 2px solid var(--cinza-borda); 
+        border-radius: 16px; 
+        background: white; 
+        cursor: pointer; 
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .botao-metodo:hover {
+        border-color: var(--azul-ambar);
+        background: var(--cinza-fundo);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 80, 136, 0.1);
+    }
+
+    .icone-circular {
+        width: 45px;
+        height: 45px;
+        background: var(--cinza-fundo);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        color: var(--azul-ambar);
+        transition: 0.3s;
+    }
+
+    .botao-metodo:hover .icone-circular {
+        background: var(--azul-ambar);
+        color: white;
+    }
+`;
+document.head.appendChild(estiloAmbar);
+// --- 1. CONFIGURAÇÃO INICIAL ---
+const mainContent = document.getElementById('conteudo-dinamico');
+const sidebar = document.querySelector('.sidebar');
+
+// --- 2. FUNÇÃO PARA RENDERIZAR O MODO FÁCIL (BASEADO NO SEU EXCALIDRAW) ---
+function carregarModoFacil() {
+    // Escondemos a sidebar para foco total no idoso
+    if (sidebar) sidebar.style.display = 'none';
+
+    mainContent.innerHTML = `
+        <div class="modo-facil-container" style="padding: 20px; font-family: 'Segoe UI', sans-serif;">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <div>
+                    <h1 style="font-size: 2.2rem; margin: 0;">Olá! Como podemos ajudar hoje?</h1>
+                    <p style="color: #666;">Clique na opção desejada abaixo:</p>
+                </div>
+                <button onclick="window.location.reload()" style="padding: 12px 25px; background: #333; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold;">
+                    Desativar modo simples ⏻
+                </button>
+            </header>
+
+            <!-- GRID DE 3 COLUNAS CONFORME IMAGE_78B72B.JPG -->
+            <div class="grid-opcoes" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                
+                <div class="card-botao" onclick="abrirPagamentoFatura()" style="${estiloCard()}">
+                    <span style="font-size: 3rem;">🧾</span>
+                    <h3>PAGAR FATURA</h3>
+                </div>
+
+                <div class="card-botao" onclick="abrirRegistroFaltaEnergia()" style="${estiloCard()}">
+                    <span style="font-size: 3rem;">💡</span>
+                    <h3 style="margin: 10px 0;">FALTA DE ENERGIA</h3>
+                </div>
+
+                <div class="card-botao" 
+                    onclick="location.href='tel:08007013001'" 
+                    style="${estiloCard()}">
+                    <span style="font-size: 3rem;">📞</span>
+                    <h3 style="margin: 10px 0;">LIGAR PARA ÂMBAR</h3>
+                </div>
+
+                <div class="card-botao" onclick="abrirTarifaSocial()" style="${estiloCard()}">
+                    <span style="font-size: 3rem;">👥</span>
+                    <h3>TARIFA SOCIAL DESCONTO</h3>
+                </div>
+
+         
+                <div class="card-botao" onclick="selecionarLojaManaus()" style="${estiloCard()}">
+                    <span style="font-size: 3rem;">📍</span>
+                    <h3 style="margin: 10px 0;">LOCALIZE UMA AGÊNCIA</h3>
+                </div>
+
+                <div class="card-botao" onclick="abrirFaturaDigital()" style="${estiloCard()}">
+                    <span style="font-size: 3rem;">📱</span>
+                    <h3>FATURA DIGITAL</h3>
+                </div>
+                <div class="card-botao" onclick="abrirParcelamento()" style="${estiloCard()}">
+                    <span style="font-size: 3rem;">🤝</span>
+                    <h3>PARCELAMENTO DE DÉBITOS</h3>
+                </div>
+
+              <div class="card-botao" onclick="abrirReligacao()" style="${estiloCard()}">
+                    <span style="font-size: 3rem;">⚡</span>
+                    <h3>SOLICITAR RELIGAÇÃO</h3>
+                </div>
+
+               <div class="card-botao" onclick="abrirVencimentoFatura()" style="${estiloCard()}">
+                    <span style="font-size: 3rem;">📅</span>
+                    <h3>VENCIMENTO DA FATURA</h3>
+                </div>
+
+            </div>
+        </div>
+    `;
+}
+
+// --- 3. FUNÇÃO AUXILIAR DE ESTILO (PADRONIZAÇÃO) ---
+function estiloCard() {
+    return `
+        border: 2px solid #333;
+        border-radius: 15px;
+        padding: 40px 20px;
+        text-align: center;
+        cursor: pointer;
+        background: white;
+        transition: transform 0.2s, background 0.2s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        box-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+    `;
+}
+
+// --- 4. INICIALIZAÇÃO DE EVENTOS ---
+document.addEventListener('DOMContentLoaded', function () {
+    const btnModoFacil = document.getElementById('btn-modo-facil');
+
+    if (btnModoFacil) {
+        btnModoFacil.addEventListener('click', function (e) {
+            e.preventDefault();
+            carregarModoFacil();
+        });
+    }
+
+    // Lógica para o dashboard técnico (opcional)
+    const btnFaturamento = document.getElementById('btn-faturamento');
+    if (btnFaturamento) {
+        btnFaturamento.addEventListener('click', function (e) {
+            e.preventDefault();
+            mainContent.innerHTML = `
+                <h2>⚡ Ciclo de Faturamento</h2>
+                <div style="border: 1px solid #ccc; padding: 20px; border-radius: 8px;">
+                    <p>Status: <strong>85% Saneado</strong></p>
+                    <p>Valor total do lote: R$ 3.064,00</p>
+                </div>
+            `;
+        });
+    }
+});
+function selecionarLojaManaus() {
+    const grid = document.querySelector('.grid-simples') || document.querySelector('.grid-opcoes');
+
+    if (grid) {
+        grid.innerHTML = `
+            <div class="card-botao" onclick="abrirMapa(-3.129718012418832, -60.02497232117832)" style="${estiloCard()}">
+                <span style="font-size: 3rem;">🏛️</span>
+                <h3>CENTRO</h3>
+            </div>
+            <div class="card-botao" onclick="abrirMapa(-3.0857369812626456, -60.031333639786276)" style="${estiloCard()}">
+                <span style="font-size: 3rem;">🏢</span>
+                <h3>DOM PEDRO</h3>
+            </div>
+            <div class="card-botao" onclick="abrirMapa(-3.0346590985298807, -59.93984230960007)" style="${estiloCard()}">
+                <span style="font-size: 3rem;">🏬</span>
+                <h3>CIDADE DE DEUS</h3>
+            </div>
+            <div class="card-botao" onclick="abrirMapa(-3.0303225972511703, -59.97384469330874)" style="${estiloCard()}">
+                <span style="font-size: 3rem;">🏢</span>
+                <h3>CIDADE NOVA</h3>
+            </div>
+            <div class="card-botao" onclick="abrirMapa(-3.075677331510804, -60.024297765711744)" style="${estiloCard()}">
+                <span style="font-size: 3rem;">🏬</span>
+                <h3>FLORES</h3>
+            </div>
+            <div class="card-botao" onclick="abrirMapa(-3.1177229175803505, -60.01656136207113)" style="${estiloCard()}">
+                <span style="font-size: 3rem;">🏢</span>
+                <h3>PRAÇA 14</h3>
+            </div>
+            <div class="card-botao" onclick="abrirMapa(-3.119649785136701, -59.981639889263)" style="${estiloCard()}">
+                <span style="font-size: 3rem;">🏬</span>
+                <h3>JAPIIM</h3>
+            </div>
+            <div class="card-botao" onclick="abrirMapa(-3.075805862440211, -59.957186396143925)" style="${estiloCard()}">
+                <span style="font-size: 3rem;">🏢</span>
+                <h3>UAI SHOPPING</h3>
+            </div>
+            <div class="card-botao" onclick="carregarModoFacil()" style="${estiloCard()} background-color: #f0f0f0;">
+                <span style="font-size: 3rem;">⬅️</span>
+                <h3>VOLTAR</h3>
+            </div>
+        `;
+    }
+}
+
+function abrirMapa(latitude, longitude) {
+    // O parâmetro 'q' com coordenadas abre o ponto exato no mapa
+    const url = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+    window.open(url, '_blank');
+}
+function abrirRegistroFaltaEnergia() {
+    const mainContent = document.getElementById('conteudo-dinamico');
+
+    mainContent.innerHTML = `
+        <div style="max-width: 800px; margin: 40px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); font-family: sans-serif;">
+            <h2 style="color: #000; margin-top: 0;">Falta de Energia</h2>
+            <p style="color: #666; margin-bottom: 25px;">Aqui você pode registrar uma falta de energia na sua Unidade Consumidora</p>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; font-weight: bold; margin-bottom: 8px;">Telefone <span style="color: red;">*</span></label>
+                <div style="position: relative;">
+                    <span style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #666;">📞</span>
+                    <input type="text" value="(92) 99274-7108" style="width: 100%; padding: 15px 15px 15px 45px; border: 1px solid #ccc; border-radius: 8px; font-size: 1.1rem; box-sizing: border-box;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; font-weight: bold; margin-bottom: 8px;">Observação <span style="color: red;">*</span></label>
+                <textarea placeholder="No mínimo 10 caracteres" style="width: 100%; height: 120px; padding: 15px; border: 1px solid #ccc; border-radius: 8px; font-size: 1.1rem; box-sizing: border-box; resize: vertical;"></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button onclick="carregarModoFacil()" style="padding: 15px 30px; background: #f0f0f0; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">
+                    VOLTAR
+                </button>
+                
+                <button onclick="mostrarFeedbackSucesso()" style="padding: 15px 40px; background: #4a5568; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 10px;">
+                    Registrar 📄
+                </button>
+            </div>
+        </div>
+    `;
+}
+function mostrarFeedbackSucesso() {
+    // Cria o elemento do modal
+    const modal = document.createElement('div');
+    modal.id = 'modal-sucesso';
+
+    // Estilização para sobrepor tudo (Overlay)
+    Object.assign(modal.style, {
+        position: 'fixed',
+        top: '0',
+        left: '0',
+        width: '100%',
+        height: '100%',
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        zIndex: '1000'
+    });
+
+    modal.innerHTML = `
+        <div style="background: white; padding: 40px; border-radius: 15px; text-align: center; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+            <div style="font-size: 4rem; margin-bottom: 20px;">✅</div>
+            <h2 style="margin-bottom: 10px;">Registro enviado com sucesso!</h2>
+            <p style="color: #666; margin-bottom: 30px;">Sua solicitação já está em nosso sistema para análise técnica.</p>
+            <button onclick="fecharModalESair()" style="padding: 15px 40px; background: #4a5568; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%;">
+                ENTENDIDO
+            </button>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+}
+
+function fecharModalESair() {
+    const modal = document.getElementById('modal-sucesso');
+    if (modal) modal.remove();
+    carregarModoFacil(); // Retorna o usuário para a tela inicial do modo simples
+}
+function abrirParcelamento() {
+    const mainContent = document.getElementById('conteudo-dinamico');
+
+    // Detalhamento das faturas que compõem o débito
+    const faturasPendentes = [
+        { mes: 'JANEIRO / 2026', valor: '225,10', vencimento: '10/01/2026' },
+        { mes: 'FEVEREIRO / 2026', valor: '225,10', vencimento: '10/02/2026' }
+    ];
+
+    let detalheFaturasHtml = faturasPendentes.map(f => `
+        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 0.9rem; font-family: 'Century Gothic';">
+            <span>${f.mes} (Venc. ${f.vencimento})</span>
+            <strong>R$ ${f.valor}</strong>
+        </div>
+    `).join('');
+
+    mainContent.innerHTML = `
+        <div style="max-width: 900px; margin: 40px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); font-family: 'Century Gothic', sans-serif;">
+            <h2 style="margin-top: 0;">Parcelamento de Débitos</h2>
+            <p style="color: #666; margin-bottom: 25px;">Identificamos as seguintes faturas pendentes para sua Unidade Consumidora:</p>
+            
+            <div style="background: #f9f9f9; border: 1px solid #ddd; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                <h4 style="margin-top: 0; color: #4a5568; border-bottom: 2px solid #4a5568; display: inline-block;">Resumo dos Débitos</h4>
+                ${detalheFaturasHtml}
+                <div style="display: flex; justify-content: space-between; margin-top: 15px; font-weight: bold; color: #d43f3a; font-size: 1.1rem;">
+                    <span>Total em atraso:</span>
+                    <span>R$ 450,20</span>
+                </div>
+            </div>
+
+            <h3 style="font-size: 1.1rem; margin-bottom: 15px;">Escolha uma opção de parcelamento:</h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px;">
+                <div class="opcao-parcela" onclick="selecionarParcela(this)" style="${estiloCardParcela()}">
+                    <span style="font-size: 1.2rem; display: block; margin-bottom: 5px;">3x de</span>
+                    <strong style="font-size: 1.5rem;">R$ 150,06</strong>
+                    <small style="display: block; margin-top: 5px; color: #52c41a;">Sem juros</small>
+                </div>
+                <div class="opcao-parcela" onclick="selecionarParcela(this)" style="${estiloCardParcela()}">
+                    <span style="font-size: 1.2rem; display: block; margin-bottom: 5px;">6x de</span>
+                    <strong style="font-size: 1.5rem;">R$ 75,03</strong>
+                    <small style="display: block; margin-top: 5px; color: #666;">Taxa: 0.5% a.m</small>
+                </div>
+                <div class="opcao-parcela" onclick="selecionarParcela(this)" style="${estiloCardParcela()}">
+                    <span style="font-size: 1.2rem; display: block; margin-bottom: 5px;">12x de</span>
+                    <strong style="font-size: 1.5rem;">R$ 37,51</strong>
+                    <small style="display: block; margin-top: 5px; color: #666;">Taxa: 0.9% a.m</small>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button onclick="carregarModoFacil()" style="padding: 15px 30px; background: #f0f0f0; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Century Gothic';">VOLTAR</button>
+                <button id="btn-confirmar-parc" onclick="mostrarFeedbackSucesso()" disabled style="padding: 15px 40px; background: #ccc; color: white; border: none; border-radius: 8px; cursor: not-allowed; font-weight: bold; font-family: 'Century Gothic';">
+                    CONFIRMAR ACORDO
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+// Estilo auxiliar para as opções de parcelas
+function estiloCardParcela() {
+    return `
+        border: 2px solid #ccc;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: 'Century Gothic', sans-serif;
+    `;
+}
+
+function selecionarParcela(elemento) {
+    // Remove destaque de todos
+    const cards = elemento.parentElement.children;
+    for (let card of cards) {
+        card.style.borderColor = '#ccc';
+        card.style.background = 'white';
+    }
+    // Destaca o selecionado
+    elemento.style.borderColor = '#4a5568';
+    elemento.style.background = '#f9f9f9';
+    // Ativa o botão de confirmar
+    document.getElementById('btn-confirmar-parc').disabled = false;
+    document.getElementById('btn-confirmar-parc').style.background = '#2e7d32';
+}
+function abrirFaturaDigital() {
+    const mainContent = document.getElementById('conteudo-dinamico');
+
+    mainContent.innerHTML = `
+        <div style="max-width: 800px; margin: 40px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); font-family: 'Century Gothic', sans-serif;">
+            <h2 style="color: #000; margin-top: 0;">Fatura Digital</h2>
+            <p style="color: #666; margin-bottom: 25px;">Receba suas faturas mensalmente no seu e-mail, com mais segurança e sem acúmulo de papel.</p>
+            
+            <div style="background: #e6f7ff; border: 1px solid #91d5ff; padding: 15px; border-radius: 8px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                <span>📧</span>
+                <p style="margin: 0; font-size: 0.9rem; color: #0050b3;">Atualmente, suas faturas são enviadas para a <strong>RUA DO CAJU, 594</strong>.</p>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; font-weight: bold; margin-bottom: 8px;">Seu melhor e-mail <span style="color: red;">*</span></label>
+                <input type="email" placeholder="exemplo@email.com" id="email-fatura" style="width: 100%; padding: 15px; border: 1px solid #ccc; border-radius: 8px; font-size: 1.1rem; box-sizing: border-box; font-family: 'Century Gothic';">
+            </div>
+
+            <div style="margin-bottom: 25px;">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" style="width: 20px; height: 20px;">
+                    <span>Concordo em receber a fatura somente via e-mail.</span>
+                </label>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button onclick="carregarModoFacil()" style="padding: 15px 30px; background: #f0f0f0; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Century Gothic';">
+                    VOLTAR
+                </button>
+                <button onclick="confirmarFaturaDigital()" style="padding: 15px 40px; background: #4a5568; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Century Gothic';">
+                    CONFIRMAR
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+function confirmarFaturaDigital() {
+    const email = document.getElementById('email-fatura').value;
+    const checkbox = document.querySelector('input[type="checkbox"]');
+
+    // Validação de E-mail e do Checkbox de concordância
+    if (!email.includes('@') || email.length < 5) {
+        mostrarAlertaAviso('Por favor, insira um e-mail válido para receber sua fatura.');
+        return;
+    }
+
+    if (!checkbox.checked) {
+        mostrarAlertaAviso('Você precisa marcar a caixa confirmando que aceita parar de receber a fatura impressa.');
+        return;
+    }
+
+    // Se tudo estiver OK, mostra o modal de SUCESSO (o com check verde ✅)
+    mostrarFeedbackSucesso();
+}
+function mostrarAlertaAviso(mensagem) {
+    const modal = document.createElement('div');
+    modal.id = 'modal-aviso';
+
+    Object.assign(modal.style, {
+        position: 'fixed',
+        top: '0',
+        left: '0',
+        width: '100%',
+        height: '100%',
+        backgroundColor: 'rgba(0,0,0,0.6)',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        zIndex: '2000',
+        fontFamily: 'Century Gothic, sans-serif'
+    });
+
+    modal.innerHTML = `
+        <div style="background: white; padding: 40px; border-radius: 20px; text-align: center; max-width: 350px; box-shadow: 0 15px 30px rgba(0,0,0,0.3);">
+            <div style="font-size: 4rem; margin-bottom: 20px;">⚠️</div>
+            <h2 style="margin-bottom: 15px; color: #333;">Atenção</h2>
+            <p style="color: #666; line-height: 1.5; margin-bottom: 30px;">${mensagem}</p>
+            <button onclick="document.getElementById('modal-aviso').remove()" style="padding: 15px; background: #4a5568; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; width: 100%; font-family: 'Century Gothic';">
+                CORRIGIR
+            </button>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+}
+function abrirReligacao() {
+    const mainContent = document.getElementById('conteudo-dinamico');
+
+    mainContent.innerHTML = `
+        <div style="max-width: 1000px; margin: 20px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); font-family: 'Century Gothic', sans-serif;">
+            
+            <h2 style="color: #005088; margin-top: 0; font-size: 2rem;">Religação</h2>
+            <p style="color: #666; margin-bottom: 30px;">É o restabelecimento do fornecimento de energia elétrica, mediante o pagamento das contas em atraso, quando ocorrer a suspensão por inadimplência.</p>
+
+            <div style="border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 30px;">
+                <div style="background: #f8fafc; padding: 15px; border-bottom: 1px solid #e2e8f0;">
+                    <h3 style="margin: 0; font-size: 1.2rem; color: #334155;">Taxas da Religação</h3>
+                </div>
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+                    <thead>
+                        <tr style="background: #fff; border-bottom: 1px solid #eee;">
+                            <th style="padding: 12px;">DESCRIÇÃO</th>
+                            <th style="padding: 12px;">MONOFÁSICA</th>
+                            <th style="padding: 12px;">BIFÁSICA</th>
+                            <th style="padding: 12px;">TRIFÁSICA</th>
+                            <th style="padding: 12px;">GRUPO A</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 12px; font-weight: bold;">RELIGAÇÃO DE URGÊNCIA</td>
+                            <td style="padding: 12px;">56,22</td>
+                            <td style="padding: 12px;">84,36</td>
+                            <td style="padding: 12px;">140,62</td>
+                            <td style="padding: 12px;">281,25</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; font-weight: bold;">RELIGAÇÃO NORMAL</td>
+                            <td style="padding: 12px;">11,21</td>
+                            <td style="padding: 12px;">15,44</td>
+                            <td style="padding: 12px;">46,37</td>
+                            <td style="padding: 12px;">140,62</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 8px;">Tipo *</label>
+                    <select id="religacao-tipo" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-family: 'Century Gothic';">
+                        <option value="">Selecione um...</option>
+                        <option value="normal">Religação Normal</option>
+                        <option value="urgencia">Religação de Urgência</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 8px;">Telefone *</label>
+                    <div style="position: relative;">
+                        <input type="text" id="religacao-tel" value="(92) 99274-7108" style="width: 100%; padding: 12px 12px 12px 40px; border: 1px solid #ccc; border-radius: 8px; font-family: 'Century Gothic';">
+                        <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%);">📞</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: #fffbe6; border: 1px solid #ffe58f; padding: 15px; border-radius: 8px; margin-bottom: 25px; display: flex; gap: 15px;">
+                <span style="font-size: 1.5rem;">⚠️</span>
+                <div style="font-size: 0.85rem; color: #856404;">
+                    O campo abaixo é para inserir o comprovante de pagamento.<br>
+                    <strong>ATENÇÃO!!</strong><br>
+                    Caso o comprovante não esteja legível ou não comprove o pagamento efetivo das contas em atraso, o serviço será CANCELADO.
+                </div>
+            </div>
+
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; font-weight: bold; margin-bottom: 8px;">Comprovante de pagamento *</label>
+                <div onclick="document.getElementById('file-upload').click()" style="border: 2px dashed #005088; background: #f0f7ff; padding: 30px; text-align: center; border-radius: 12px; cursor: pointer;">
+                    <span style="font-size: 2.5rem; display: block; margin-bottom: 10px;">☁️</span>
+                    <strong style="color: #005088;">Enviar um arquivo</strong><br>
+                    <small style="color: #666;">JPG, JPEG, PNG com até 20MB</small>
+                    <input type="file" id="file-upload" style="display: none;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <label style="display: block; font-weight: bold; margin-bottom: 8px;">Observação *</label>
+                <textarea id="religacao-obs" placeholder="Escreva aqui detalhes importantes..." style="width: 100%; height: 80px; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-family: 'Century Gothic'; resize: none;"></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: space-between;">
+                <button onclick="carregarModoFacil()" style="padding: 15px 40px; background: #fff; border: 1px solid #ccc; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Century Gothic';">VOLTAR</button>
+                <button onclick="processarReligacaoCompleta()" style="padding: 15px 40px; background: #4a5568; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Century Gothic';">SALVAR</button>
+            </div>
+        </div>
+    `;
+}
+
+// Função de Validação e Envio
+function processarReligacaoCompleta() {
+    const tipo = document.getElementById('religacao-tipo').value;
+    const obs = document.getElementById('religacao-obs').value;
+
+    if (tipo === "" || obs.length < 5) {
+        mostrarAlertaAviso('Por favor, selecione o Tipo de religação e preencha a Observação.');
+        return;
+    }
+
+    // Se OK, mostra o sucesso
+    mostrarFeedbackSucesso();
+}
+function abrirVencimentoFatura() {
+    const mainContent = document.getElementById('conteudo-dinamico');
+
+    mainContent.innerHTML = `
+        <div style="max-width: 800px; margin: 40px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); font-family: 'Century Gothic', sans-serif;">
+            <h2 style="color: #000; margin-top: 0;">Data de Vencimento</h2>
+            <p style="color: #666; margin-bottom: 25px;">Escolha o melhor dia do mês para o vencimento da sua fatura de energia:</p>
+            
+            <div style="background: #f0f7ff; border: 1px solid #bae7ff; padding: 15px; border-radius: 8px; margin-bottom: 25px;">
+                <p style="margin: 0; font-size: 0.9rem; color: #0050b3;">📅 Vencimento atual: <strong>Dia 10</strong></p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px;">
+                <div class="opcao-data" onclick="selecionarData(this, '01')" style="${estiloCardData()}">01</div>
+                <div class="opcao-data" onclick="selecionarData(this, '05')" style="${estiloCardData()}">05</div>
+                <div class="opcao-data" onclick="selecionarData(this, '10')" style="${estiloCardData()}">10</div>
+                <div class="opcao-data" onclick="selecionarData(this, '15')" style="${estiloCardData()}">15</div>
+                <div class="opcao-data" onclick="selecionarData(this, '20')" style="${estiloCardData()}">20</div>
+                <div class="opcao-data" onclick="selecionarData(this, '25')" style="${estiloCardData()}">25</div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button onclick="carregarModoFacil()" style="padding: 15px 30px; background: #f0f0f0; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Century Gothic';">
+                    VOLTAR
+                </button>
+                <button id="btn-confirmar-venc" onclick="mostrarFeedbackSucesso()" disabled style="padding: 15px 40px; background: #ccc; color: white; border: none; border-radius: 8px; cursor: not-allowed; font-weight: bold; font-family: 'Century Gothic';">
+                    ALTERAR DATA
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+// Estilo auxiliar para as datas (círculos/quadrados limpos)
+function estiloCardData() {
+    return `
+        border: 2px solid #333;
+        border-radius: 12px;
+        padding: 20px;
+        font-size: 1.5rem;
+        font-weight: bold;
+        text-align: center;
+        cursor: pointer;
+        background: white;
+        transition: all 0.2s;
+    `;
+}
+
+function selecionarData(elemento, data) {
+    // Reset visual
+    document.querySelectorAll('.opcao-data').forEach(el => {
+        el.style.background = 'white';
+        el.style.color = '#000';
+    });
+
+    // Destacar selecionado
+    elemento.style.background = '#4a5568';
+    elemento.style.color = 'white';
+
+    // Ativar botão
+    const btn = document.getElementById('btn-confirmar-venc');
+    btn.disabled = false;
+    btn.style.background = '#4a5568';
+    btn.style.cursor = 'pointer';
+}
+function abrirPagamentoFatura() {
+    const modal = document.createElement('div');
+    modal.id = 'modal-pagamento-global';
+    modal.style = "position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); display: flex; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px);";
+
+    modal.innerHTML = `
+        <div class="fonte-ambar" style="background: white; padding: 35px; border-radius: 24px; width: 90%; max-width: 450px; position: relative; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+            <button onclick="document.getElementById('modal-pagamento-global').remove()" style="position: absolute; top: 20px; right: 20px; background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; color: #64748B; font-weight: bold;">&times;</button>
+            
+            <h2 style="margin: 0 0 10px 0; color: var(--azul-ambar); text-align: center; font-size: 1.6rem;">Forma de Pagamento</h2>
+            <p style="text-align: center; color: var(--texto-secundario); margin-bottom: 30px; font-size: 0.95rem;">Escolha como prefere pagar sua fatura Âmbar.</p>
+
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <button class="botao-metodo" onclick="copiarPix()">
+                    <div style="text-align: left;">
+                        <strong style="display: block; color: var(--texto-principal); font-size: 1.1rem;">Copia e Cola PIX</strong>
+                        <small style="color: var(--texto-secundario);">Liberação instantânea</small>
+                    </div>
+                    <div class="icone-circular">⚡</div>
+                </button>
+
+                <button class="botao-metodo" onclick="baixarBoleto()">
+                    <div style="text-align: left;">
+                        <strong style="display: block; color: var(--texto-principal); font-size: 1.1rem;">Boleto Bancário</strong>
+                        <small style="color: var(--texto-secundario);">Vencimento em até 3 dias</small>
+                    </div>
+                    <div class="icone-circular">📄</div>
+                </button>
+            </div>
+            
+            <p id="msg-sucesso" style="display: none; color: var(--sucesso); text-align: center; margin-top: 25px; font-weight: bold; padding: 10px; background: #f0fdf4; border-radius: 8px;">✅ Copiado com sucesso!</p>
+        </div>
+    `;
+    document.body.appendChild(modal);
+}
+function abrirTarifaSocial() {
+    const mainContent = document.getElementById('conteudo-dinamico');
+
+    mainContent.innerHTML = `
+        <div class="fonte-ambar" style="max-width: 650px; margin: 40px auto; padding: 40px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid var(--cinza-borda);">
+            <div style="text-align: center; margin-bottom: 35px;">
+                <span style="background: #fff7ed; color: var(--laranja-ambar); padding: 8px 16px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; letter-spacing: 1px;">BENEFÍCIO SOCIAL</span>
+                <h2 style="color: var(--azul-ambar); margin: 15px 0 10px 0; font-size: 1.8rem;">Solicitar Tarifa Social</h2>
+                <p style="color: var(--texto-secundario);">Preencha os dados do titular do benefício (CadÚnico).</p>
+            </div>
+            
+            <div style="display: grid; gap: 20px;">
+                <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--texto-principal);">Número do NIS</label>
+                    <input type="text" placeholder="000.00000.00-0" id="nis-beneficio" style="width: 100%; padding: 15px; border: 2px solid var(--cinza-borda); border-radius: 12px; font-size: 1rem; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--azul-ambar)'">
+                </div>
+
+                <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--texto-principal);">Nome Completo</label>
+                    <input type="text" placeholder="Como consta no cartão do benefício" id="nome-titular-beneficio" style="width: 100%; padding: 15px; border: 2px solid var(--cinza-borda); border-radius: 12px; font-size: 1rem; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--azul-ambar)'">
+                </div>
+
+                <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--texto-principal);">CPF do Titular</label>
+                    <input type="text" placeholder="000.000.000-00" id="cpf-titular-beneficio" style="width: 100%; padding: 15px; border: 2px solid var(--cinza-borda); border-radius: 12px; font-size: 1rem; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--azul-ambar)'">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-top: 35px;">
+                <button onclick="carregarModoFacil()" style="flex: 1; padding: 18px; background: var(--cinza-fundo); color: var(--texto-secundario); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.3s;">
+                    VOLTAR
+                </button>
+                <button onclick="validarETarefaSocial()" style="flex: 2; padding: 18px; background: var(--azul-ambar); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 12px rgba(0, 80, 136, 0.2); transition: 0.3s;" onmouseover="this.style.backgroundColor='#003d66'">
+                    SOLICITAR DESCONTO
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+function validarETarefaSocial() {
+    const nis = document.getElementById('nis-beneficio').value;
+    const nome = document.getElementById('nome-titular-beneficio').value;
+    const cpf = document.getElementById('cpf-titular-beneficio').value;
+
+    if (nis.length < 5 || nome.length < 5 || cpf.length < 11) {
+        // Usando o seu Modal de Alerta personalizado com o ⚠️
+        mostrarAlertaAviso('Por favor, preencha todos os campos corretamente para prosseguir com a solicitação.');
+        return;
+    }
+
+    // Se estiver tudo preenchido, mostra o modal de SUCESSO ✅
+    mostrarFeedbackSucesso();
+}
