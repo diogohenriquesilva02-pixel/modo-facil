@@ -110,11 +110,7 @@ function carregarModoFacil() {
                     <span style="font-size: 3rem;">📱</span>
                     <h3>FATURA DIGITAL</h3>
                 </div>
-                <div class="card-botao" onclick="abrirParcelamento()" style="${estiloCard()}">
-                    <span style="font-size: 3rem;">🤝</span>
-                    <h3>PARCELAMENTO DE DÉBITOS</h3>
-                </div>
-
+                
               <div class="card-botao" onclick="abrirReligacao()" style="${estiloCard()}">
                     <span style="font-size: 3rem;">⚡</span>
                     <h3>SOLICITAR RELIGAÇÃO</h3>
@@ -176,9 +172,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 function selecionarLojaManaus() {
+    // Localiza o grid e o container principal para inserir o botão voltar fora do grid
     const grid = document.querySelector('.grid-simples') || document.querySelector('.grid-opcoes');
+    const container = document.querySelector('.modo-facil-container');
 
     if (grid) {
+        // 1. Removemos o botão VOLTAR do meio dos cards para limpar o layout de 8 itens
         grid.innerHTML = `
             <div class="card-botao" onclick="abrirMapa(-3.129718012418832, -60.02497232117832)" style="${estiloCard()}">
                 <span style="font-size: 3rem;">🏛️</span>
@@ -212,11 +211,36 @@ function selecionarLojaManaus() {
                 <span style="font-size: 3rem;">🏢</span>
                 <h3>UAI SHOPPING</h3>
             </div>
-            <div class="card-botao" onclick="carregarModoFacil()" style="${estiloCard()} background-color: #f0f0f0;">
-                <span style="font-size: 3rem;">⬅️</span>
-                <h3>VOLTAR</h3>
-            </div>
         `;
+
+        // 2. Adicionamos um botão de voltar elegante no topo ou na lateral, fora do grid de cards
+        // Verifica se já existe um botão de voltar para não duplicar
+        if (!document.getElementById('btn-voltar-flutuante')) {
+            const btnVoltar = document.createElement('div');
+            btnVoltar.id = 'btn-voltar-flutuante';
+            btnVoltar.onclick = carregarModoFacil;
+            
+            // Estilo para o botão ficar no canto superior esquerdo ou logo abaixo do título
+            Object.assign(btnVoltar.style, {
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '10px 20px',
+                marginBottom: '20px',
+                backgroundColor: '#f1f5f9',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                fontWeight: 'bold',
+                color: '#475569',
+                border: '1px solid #e2e8f0',
+                transition: '0.3s'
+            });
+
+            btnVoltar.innerHTML = `<span>⬅️</span> VOLTAR`;
+            
+            // Insere o botão antes do grid
+            grid.parentNode.insertBefore(btnVoltar, grid);
+        }
     }
 }
 
@@ -296,67 +320,7 @@ function fecharModalESair() {
     if (modal) modal.remove();
     carregarModoFacil(); // Retorna o usuário para a tela inicial do modo simples
 }
-function abrirParcelamento() {
-    const mainContent = document.getElementById('conteudo-dinamico');
 
-    // Detalhamento das faturas que compõem o débito
-    const faturasPendentes = [
-        { mes: 'JANEIRO / 2026', valor: '225,10', vencimento: '10/01/2026' },
-        { mes: 'FEVEREIRO / 2026', valor: '225,10', vencimento: '10/02/2026' }
-    ];
-
-    let detalheFaturasHtml = faturasPendentes.map(f => `
-        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 0.9rem; font-family: 'Century Gothic';">
-            <span>${f.mes} (Venc. ${f.vencimento})</span>
-            <strong>R$ ${f.valor}</strong>
-        </div>
-    `).join('');
-
-    mainContent.innerHTML = `
-        <div style="max-width: 900px; margin: 40px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); font-family: 'Century Gothic', sans-serif;">
-            <h2 style="margin-top: 0;">Parcelamento de Débitos</h2>
-            <p style="color: #666; margin-bottom: 25px;">Identificamos as seguintes faturas pendentes para sua Unidade Consumidora:</p>
-            
-            <div style="background: #f9f9f9; border: 1px solid #ddd; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
-                <h4 style="margin-top: 0; color: #4a5568; border-bottom: 2px solid #4a5568; display: inline-block;">Resumo dos Débitos</h4>
-                ${detalheFaturasHtml}
-                <div style="display: flex; justify-content: space-between; margin-top: 15px; font-weight: bold; color: #d43f3a; font-size: 1.1rem;">
-                    <span>Total em atraso:</span>
-                    <span>R$ 450,20</span>
-                </div>
-            </div>
-
-            <h3 style="font-size: 1.1rem; margin-bottom: 15px;">Escolha uma opção de parcelamento:</h3>
-            
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px;">
-                <div class="opcao-parcela" onclick="selecionarParcela(this)" style="${estiloCardParcela()}">
-                    <span style="font-size: 1.2rem; display: block; margin-bottom: 5px;">3x de</span>
-                    <strong style="font-size: 1.5rem;">R$ 150,06</strong>
-                    <small style="display: block; margin-top: 5px; color: #52c41a;">Sem juros</small>
-                </div>
-                <div class="opcao-parcela" onclick="selecionarParcela(this)" style="${estiloCardParcela()}">
-                    <span style="font-size: 1.2rem; display: block; margin-bottom: 5px;">6x de</span>
-                    <strong style="font-size: 1.5rem;">R$ 75,03</strong>
-                    <small style="display: block; margin-top: 5px; color: #666;">Taxa: 0.5% a.m</small>
-                </div>
-                <div class="opcao-parcela" onclick="selecionarParcela(this)" style="${estiloCardParcela()}">
-                    <span style="font-size: 1.2rem; display: block; margin-bottom: 5px;">12x de</span>
-                    <strong style="font-size: 1.5rem;">R$ 37,51</strong>
-                    <small style="display: block; margin-top: 5px; color: #666;">Taxa: 0.9% a.m</small>
-                </div>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <button onclick="carregarModoFacil()" style="padding: 15px 30px; background: #f0f0f0; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Century Gothic';">VOLTAR</button>
-                <button id="btn-confirmar-parc" onclick="mostrarFeedbackSucesso()" disabled style="padding: 15px 40px; background: #ccc; color: white; border: none; border-radius: 8px; cursor: not-allowed; font-weight: bold; font-family: 'Century Gothic';">
-                    CONFIRMAR ACORDO
-                </button>
-            </div>
-        </div>
-    `;
-}
-
-// Estilo auxiliar para as opções de parcelas
 function estiloCardParcela() {
     return `
         border: 2px solid #ccc;
@@ -368,21 +332,6 @@ function estiloCardParcela() {
         font-family: 'Century Gothic', sans-serif;
     `;
 }
-
-function selecionarParcela(elemento) {
-    // Remove destaque de todos
-    const cards = elemento.parentElement.children;
-    for (let card of cards) {
-        card.style.borderColor = '#ccc';
-        card.style.background = 'white';
-    }
-    // Destaca o selecionado
-    elemento.style.borderColor = '#4a5568';
-    elemento.style.background = '#f9f9f9';
-    // Ativa o botão de confirmar
-    document.getElementById('btn-confirmar-parc').disabled = false;
-    document.getElementById('btn-confirmar-parc').style.background = '#2e7d32';
-}
 function abrirFaturaDigital() {
     const mainContent = document.getElementById('conteudo-dinamico');
 
@@ -393,18 +342,18 @@ function abrirFaturaDigital() {
             
             <div style="background: #e6f7ff; border: 1px solid #91d5ff; padding: 15px; border-radius: 8px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
                 <span>📧</span>
-                <p style="margin: 0; font-size: 0.9rem; color: #0050b3;">Atualmente, suas faturas são enviadas para a <strong>RUA DO CAJU, 594</strong>.</p>
+                <p style="margin: 0; font-size: 0.9rem; color: #0050b3;">Atualmente, suas faturas são enviadas para o e-mail <strong>xxx@exemplo.com</strong>.</p>
             </div>
 
             <div style="margin-bottom: 20px;">
-                <label style="display: block; font-weight: bold; margin-bottom: 8px;">Seu melhor e-mail <span style="color: red;">*</span></label>
+                <label style="display: block; font-weight: bold; margin-bottom: 8px;">Seu e-mail <span style="color: red;">*</span></label>
                 <input type="email" placeholder="exemplo@email.com" id="email-fatura" style="width: 100%; padding: 15px; border: 1px solid #ccc; border-radius: 8px; font-size: 1.1rem; box-sizing: border-box; font-family: 'Century Gothic';">
             </div>
 
             <div style="margin-bottom: 25px;">
                 <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
                     <input type="checkbox" style="width: 20px; height: 20px;">
-                    <span>Concordo em receber a fatura somente via e-mail.</span>
+                    <span>Concordo em receber a fatura pelo email e fisicamente.</span>
                 </label>
             </div>
 
@@ -427,11 +376,6 @@ function confirmarFaturaDigital() {
     // Validação de E-mail e do Checkbox de concordância
     if (!email.includes('@') || email.length < 5) {
         mostrarAlertaAviso('Por favor, insira um e-mail válido para receber sua fatura.');
-        return;
-    }
-
-    if (!checkbox.checked) {
-        mostrarAlertaAviso('Você precisa marcar a caixa confirmando que aceita parar de receber a fatura impressa.');
         return;
     }
 
@@ -476,7 +420,7 @@ function abrirReligacao() {
         <div style="max-width: 1000px; margin: 20px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); font-family: 'Century Gothic', sans-serif;">
             
             <h2 style="color: #005088; margin-top: 0; font-size: 2rem;">Religação</h2>
-            <p style="color: #666; margin-bottom: 30px;">É o restabelecimento do fornecimento de energia elétrica, mediante o pagamento das contas em atraso, quando ocorrer a suspensão por inadimplência.</p>
+            <p style="color: #000000; margin-bottom: 30px;">É o restabelecimento do fornecimento de energia elétrica, mediante o pagamento das contas em atraso, quando ocorrer a suspensão por inadimplência.</p>
 
             <div style="border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 30px;">
                 <div style="background: #f8fafc; padding: 15px; border-bottom: 1px solid #e2e8f0;">
@@ -523,7 +467,7 @@ function abrirReligacao() {
                 <div>
                     <label style="display: block; font-weight: bold; margin-bottom: 8px;">Telefone *</label>
                     <div style="position: relative;">
-                        <input type="text" id="religacao-tel" value="(92) 99274-7108" style="width: 100%; padding: 12px 12px 12px 40px; border: 1px solid #ccc; border-radius: 8px; font-family: 'Century Gothic';">
+                        <input type="text" id="religacao-tel" value="(92) 9999-9999" style="width: 100%; padding: 12px 12px 12px 40px; border: 1px solid #ccc; border-radius: 8px; font-family: 'Century Gothic';">
                         <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%);">📞</span>
                     </div>
                 </div>
@@ -582,8 +526,15 @@ function abrirVencimentoFatura() {
             <h2 style="color: #000; margin-top: 0;">Data de Vencimento</h2>
             <p style="color: #666; margin-bottom: 25px;">Escolha o melhor dia do mês para o vencimento da sua fatura de energia:</p>
             
-            <div style="background: #f0f7ff; border: 1px solid #bae7ff; padding: 15px; border-radius: 8px; margin-bottom: 25px;">
+            <div style="background: #f0f7ff; border: 1px solid #bae7ff; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
                 <p style="margin: 0; font-size: 0.9rem; color: #0050b3;">📅 Vencimento atual: <strong>Dia 10</strong></p>
+            </div>
+
+            <div style="background: #fffbe6; border: 1px solid #ffe58f; padding: 12px 15px; border-radius: 8px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.2rem;">⚠️</span>
+                <p style="margin: 0; font-size: 0.85rem; color: #856404; line-height: 1.4;">
+                    <strong>Atenção:</strong> Após esta alteração, uma nova mudança de vencimento só poderá ser feita após <strong>12 meses</strong>.
+                </p>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px;">
@@ -648,28 +599,41 @@ function abrirPagamentoFatura() {
         <div class="fonte-ambar" style="background: white; padding: 35px; border-radius: 24px; width: 90%; max-width: 450px; position: relative; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
             <button onclick="document.getElementById('modal-pagamento-global').remove()" style="position: absolute; top: 20px; right: 20px; background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; color: #64748B; font-weight: bold;">&times;</button>
             
-            <h2 style="margin: 0 0 10px 0; color: var(--azul-ambar); text-align: center; font-size: 1.6rem;">Forma de Pagamento</h2>
-            <p style="text-align: center; color: var(--texto-secundario); margin-bottom: 30px; font-size: 0.95rem;">Escolha como prefere pagar sua fatura Âmbar.</p>
+            <h2 style="margin: 0 0 10px 0; color: #005088; text-align: center; font-size: 1.6rem;">Pagar Fatura</h2>
+            
+            <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 16px; padding: 20px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <span style="display: block; color: #64748B; font-size: 0.85rem; text-transform: uppercase; font-weight: bold;">Mês de Referência</span>
+                    <strong style="color: #1e293b; font-size: 1.2rem;">Maio / 2026</strong>
+                    <small style="display: block; color: #ef4444; font-weight: bold; margin-top: 4px;">Vencimento: 15/05/2026</small>
+                </div>
+                <div style="text-align: right;">
+                    <span style="display: block; color: #64748B; font-size: 0.85rem; font-weight: bold;">VALOR</span>
+                    <strong style="color: #005088; font-size: 1.4rem;">R$ 245,90</strong>
+                </div>
+            </div>
+
+            <p style="text-align: center; color: #121314; margin-bottom: 20px; font-size: 1.65rem;">Como prefere realizar o pagamento?</p>
 
             <div style="display: flex; flex-direction: column; gap: 16px;">
-                <button class="botao-metodo" onclick="copiarPix()">
+                <button class="botao-metodo" onclick="copiarPix()" style="display: flex; align-items: center; justify-content: space-between; padding: 20px; border: 2px solid #e2e8f0; border-radius: 16px; background: white; cursor: pointer; transition: 0.2s;">
                     <div style="text-align: left;">
-                        <strong style="display: block; color: var(--texto-principal); font-size: 1.1rem;">Copia e Cola PIX</strong>
-                        <small style="color: var(--texto-secundario);">Liberação instantânea</small>
+                        <strong style="display: block; color: #1e293b; font-size: 1.1rem;">Copia e Cola PIX</strong>
+                        <strong style=  "color: #000000;">Cole diretamente no app do seu banco</strong>
                     </div>
-                    <div class="icone-circular">⚡</div>
+                    <div style="background: #f0f9ff; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">⚡</div>
                 </button>
 
-                <button class="botao-metodo" onclick="baixarBoleto()">
+                <button class="botao-metodo" onclick="baixarBoleto()" style="display: flex; align-items: center; justify-content: space-between; padding: 20px; border: 2px solid #e2e8f0; border-radius: 16px; background: white; cursor: pointer; transition: 0.2s;">
                     <div style="text-align: left;">
-                        <strong style="display: block; color: var(--texto-principal); font-size: 1.1rem;">Boleto Bancário</strong>
-                        <small style="color: var(--texto-secundario);">Vencimento em até 3 dias</small>
+                        <strong style="display: block; color: #1e293b; font-size: 1.1rem;">Boleto Bancário</strong>
+                        <strong style=  "color: #000000;">Vencimento em até 3 dias</strong>
                     </div>
-                    <div class="icone-circular">📄</div>
+                    <div style="background: #f8fafc; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">📄</div>
                 </button>
             </div>
             
-            <p id="msg-sucesso" style="display: none; color: var(--sucesso); text-align: center; margin-top: 25px; font-weight: bold; padding: 10px; background: #f0fdf4; border-radius: 8px;">✅ Copiado com sucesso!</p>
+            <p id="msg-sucesso" style="display: none; color: #16a34a; text-align: center; margin-top: 25px; font-weight: bold; padding: 10px; background: #f0fdf4; border-radius: 8px;">✅ Código PIX copiado!</p>
         </div>
     `;
     document.body.appendChild(modal);
@@ -678,35 +642,60 @@ function abrirTarifaSocial() {
     const mainContent = document.getElementById('conteudo-dinamico');
 
     mainContent.innerHTML = `
-        <div class="fonte-ambar" style="max-width: 650px; margin: 40px auto; padding: 40px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid var(--cinza-borda);">
-            <div style="text-align: center; margin-bottom: 35px;">
+        <div class="fonte-ambar" style="max-width: 700px; margin: 30px auto; padding: 40px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid var(--cinza-borda);">
+            <div style="text-align: center; margin-bottom: 30px;">
                 <span style="background: #fff7ed; color: var(--laranja-ambar); padding: 8px 16px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; letter-spacing: 1px;">BENEFÍCIO SOCIAL</span>
                 <h2 style="color: var(--azul-ambar); margin: 15px 0 10px 0; font-size: 1.8rem;">Solicitar Tarifa Social</h2>
                 <p style="color: var(--texto-secundario);">Preencha os dados do titular do benefício (CadÚnico).</p>
             </div>
             
-            <div style="display: grid; gap: 20px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                 <div>
-                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--texto-principal);">Número do NIS</label>
-                    <input type="text" placeholder="000.00000.00-0" id="nis-beneficio" style="width: 100%; padding: 15px; border: 2px solid var(--cinza-borda); border-radius: 12px; font-size: 1rem; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--azul-ambar)'">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--texto-principal);">Número do NIS ou BPC *</label>
+                    <input type="text" placeholder="000.00000.00-0" id="nis-beneficio" style="width: 100%; padding: 12px; border: 2px solid var(--cinza-borda); border-radius: 12px; font-size: 1rem; outline: none;" onfocus="this.style.borderColor='var(--azul-ambar)'">
+                </div>
+                <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--texto-principal);">CPF do Beneficiário *</label>
+                    <input type="text" placeholder="000.000.000-00" id="cpf-titular-beneficio" style="width: 100%; padding: 12px; border: 2px solid var(--cinza-borda); border-radius: 12px; font-size: 1rem; outline: none;" onfocus="this.style.borderColor='var(--azul-ambar)'">
+                </div>
+
+                <div style="grid-column: span 2;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--texto-principal);">Nome Completo do Beneficiário *</label>
+                    <input type="text" placeholder="Como consta no cartão do benefício" id="nome-titular-beneficio" style="width: 100%; padding: 12px; border: 2px solid var(--cinza-borda); border-radius: 12px; font-size: 1rem; outline: none;" onfocus="this.style.borderColor='var(--azul-ambar)'">
                 </div>
 
                 <div>
-                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--texto-principal);">Nome Completo</label>
-                    <input type="text" placeholder="Como consta no cartão do benefício" id="nome-titular-beneficio" style="width: 100%; padding: 15px; border: 2px solid var(--cinza-borda); border-radius: 12px; font-size: 1rem; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--azul-ambar)'">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--texto-principal);">RG do Beneficiário *</label>
+                    <input type="text" placeholder="Número do RG" id="rg-beneficio" style="width: 100%; padding: 12px; border: 2px solid var(--cinza-borda); border-radius: 12px; font-size: 1rem; outline: none;" onfocus="this.style.borderColor='var(--azul-ambar)'">
+                </div>
+                <div>
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--texto-principal);">Telefone de Contato *</label>
+                    <input type="text" placeholder="(92) 00000-0000" id="tel-beneficio" style="width: 100%; padding: 12px; border: 2px solid var(--cinza-borda); border-radius: 12px; font-size: 1rem; outline: none;" onfocus="this.style.borderColor='var(--azul-ambar)'">
                 </div>
 
-                <div>
-                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--texto-principal);">CPF do Titular</label>
-                    <input type="text" placeholder="000.000.000-00" id="cpf-titular-beneficio" style="width: 100%; padding: 15px; border: 2px solid var(--cinza-borda); border-radius: 12px; font-size: 1rem; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--azul-ambar)'">
+                <div style="grid-column: span 2;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: var(--texto-principal);">Grau de Parentesco *</label>
+                    <select id="parentesco-beneficio" style="width: 100%; padding: 12px; border: 2px solid var(--cinza-borda); border-radius: 12px; font-size: 1rem; background: white; outline: none;" onfocus="this.style.borderColor='var(--azul-ambar)'">
+                        <option value="">Selecione...</option>
+                        <option value="Proprio">O Próprio</option>
+                        <option value="Pai/Mae">Pai / Mãe</option>
+                        <option value="Filho">Filho(a)</option>
+                        <option value="Conjuge">Cônjuge</option>
+                        <option value="Outros">Outros</option>
+                    </select>
                 </div>
             </div>
 
-            <div style="display: flex; gap: 15px; margin-top: 35px;">
-                <button onclick="carregarModoFacil()" style="flex: 1; padding: 18px; background: var(--cinza-fundo); color: var(--texto-secundario); border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.3s;">
+            <div style="margin-top: 25px; border: 2px dashed #cbd5e1; padding: 20px; border-radius: 12px; text-align: center; background: #f8fafc;">
+                <p style="margin: 0 0 10px 0; font-size: 0.9rem; color: #64748b;"><strong>Anexar comprovante do benefício</strong> (Foto do cartão NIS ou BPC)</p>
+                <input type="file" id="arquivo-nis" style="font-size: 0.85rem; color: var(--texto-secundario);">
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <button onclick="carregarModoFacil()" style="flex: 1; padding: 16px; background: var(--cinza-fundo); color: var(--texto-secundario); border: none; border-radius: 12px; cursor: pointer; font-weight: bold;">
                     VOLTAR
                 </button>
-                <button onclick="validarETarefaSocial()" style="flex: 2; padding: 18px; background: var(--azul-ambar); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 12px rgba(0, 80, 136, 0.2); transition: 0.3s;" onmouseover="this.style.backgroundColor='#003d66'">
+                <button onclick="validarETarefaSocial()" style="flex: 2; padding: 16px; background: var(--azul-ambar); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 12px rgba(0, 80, 136, 0.2);">
                     SOLICITAR DESCONTO
                 </button>
             </div>
